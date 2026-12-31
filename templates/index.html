@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>ETHAN HOSTING VPS — Ultra Admin + Gemini 3 Flash AI</title>
+<style>
+  :root {
+    --bg: #050812;
+    --card: #0c1224;
+    --card-2: #111932;
+    --border: #1d2a4b;
+    --text: #e9f2ff;
+    --muted: #8ea0c4;
+    --accent: #00ff9c;
+    --accent-2: #00d9ff;
+    --accent-3: #a855f7;
+    --danger: #ff3b6b;
+    --warn: #ffb020;
+    --glow: rgba(0, 255, 156, 0.28);
+  }
+  body.theme-cyan { --accent:#00e5ff; --accent-2:#38bdf8; --accent-3:#818cf8; --glow:rgba(0,229,255,.3); }
+  body.theme-purple { --accent:#c084fc; --accent-2:#f472b6; --accent-3:#60a5fa; --glow:rgba(192,132,252,.32); }
+  body.theme-red { --accent:#ff4d6d; --accent-2:#ff9f1c; --accent-3:#c9184a; --glow:rgba(255,77,109,.3); }
+  body.theme-gold { --accent:#ffd166; --accent-2:#06d6a0; --accent-3:#f77f00; --glow:rgba(255,209,102,.28); }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; min-height:100vh; overflow-x:hidden; }
+  body.fx-on::before {
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(circle at 12% 10%, var(--glow), transparent 36%),
+      radial-gradient(circle at 88% 85%, rgba(168,85,247,0.18), transparent 40%),
+      linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size:auto, auto, 32px 32px, 32px 32px;
+  }
+  a { color:var(--accent-2); text-decoration:none; }
+  button, input, select, textarea { font-family:inherit; }
+  .hidden { display:none !important; }
+  .app-shell { position:relative; z-index:1; padding-bottom:92px; }
+
+  .topbar {
+    position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:10px 12px; background:rgba(7,11,24,0.92); backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+  }
+  .tb-left { display:flex; align-items:center; gap:9px; min-width:0; }
+  .menu-btn { width:38px; height:38px; border-radius:10px; border:1px solid rgba(0,255,156,.35); background:#0d1c1e; color:var(--accent); font-size:19px; cursor:pointer; display:grid; place-items:center; flex-shrink:0; }
+  .brand-title { font-weight:900; font-size:13.5px; letter-spacing:.5px; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand-sub { font-size:10px; font-weight:800; color:var(--accent-2); letter-spacing:.8px; }
+  .metrics { display:flex; gap:5px; align-items:center; flex-shrink:0; }
+  .metric-pill { padding:4px 8px; border-radius:9px; border:1px solid var(--border); background:#091020; font-size:10px; font-weight:800; line-height:1.2; text-align:right; }
+  .metric-pill span { display:block; font-size:10.5px; color:var(--accent); }
+  .metric-pill.warn span { color:var(--warn); }
+  .metric-pill.danger { border-color:var(--danger); }
+  .metric-pill.danger span { color:var(--danger); }
+  .lang-btn { padding:6px 8px; border-radius:9px; border:1px solid var(--accent-2); background:#0c1730; color:var(--accent-2); font-weight:900; font-size:10.5px; cursor:pointer; }
+
+  .drawer-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.62); z-index:60; backdrop-filter:blur(4px); }
+  .sidebar { position:fixed; top:0; left:0; bottom:0; width:275px; max-width:85vw; z-index:70; background:#070c1b; border-right:1px solid var(--border); padding:16px 12px; display:flex; flex-direction:column; gap:8px; transform:translateX(-100%); transition:.22s ease; }
+  .sidebar.open { transform:translateX(0); }
+  .sb-head { display:flex; align-items:center; gap:10px; padding:6px 8px 14px; border-bottom:1px solid var(--border); margin-bottom:4px; }
+  .sb-logo { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg, rgba(0,255,156,.2), rgba(0,217,255,.2)); border:1px solid var(--accent); color:var(--accent); font-weight:900; font-size:12px; }
+  .sb-nav button { width:100%; display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:11px; border:1px solid transparent; background:transparent; color:var(--text); font-weight:700; font-size:13.5px; cursor:pointer; text-align:left; margin-bottom:4px; }
+  .sb-nav button.active { background:rgba(0,255,156,.12); border-color:var(--accent); color:var(--accent); box-shadow:0 0 18px var(--glow); }
+  .sb-nav button:hover { background:rgba(255,255,255,.04); }
+  .sb-foot { margin-top:auto; border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:6px; }
+
+  .container { max-width:980px; margin:0 auto; padding:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .btn { border:1px solid var(--border); background:var(--card-2); color:var(--text); padding:9px 14px; border-radius:10px; font-weight:800; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:.15s; }
+  .btn:hover { transform:translateY(-1px); border-color:var(--accent-2); }
+  .btn-primary { background:var(--accent); color:#04110b; border-color:var(--accent); box-shadow:0 0 18px var(--glow); }
+  .btn-purple { background:linear-gradient(90deg,#7c3aed,#ec4899); color:#fff; border:none; }
+  .btn-cyan { background:rgba(0,217,255,.16); color:var(--accent-2); border-color:rgba(0,217,255,.5); }
+  .btn-danger { background:rgba(255,59,107,.16); color:#ff6b8d; border-color:rgba(255,59,107,.5); }
+  .btn-warn { background:rgba(255,176,32,.15); color:#ffd166; border-color:rgba(255,176,32,.45); }
+  .btn-sm { padding:6px 10px; font-size:11.5px; border-radius:8px; }
+  .pill-filter { padding:7px 13px; border-radius:999px; font-size:12px; font-weight:800; background:var(--card); border:1px solid var(--border); color:var(--muted); cursor:pointer; }
+  .pill-filter.active { background:var(--accent); color:#04110b; border-color:var(--accent); }
+
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  body.fx-on .svc-card { border-color:rgba(0,255,156,.38); box-shadow:0 0 22px rgba(0,255,156,.08), inset 0 0 0 1px rgba(168,85,247,.12); }
+  .svc-grid { display:grid; grid-template-columns:1fr; gap:14px; margin-top:12px; }
+  @media(min-width:760px){ .svc-grid { grid-template-columns:1fr 1fr; } }
+  .svc-card { background:linear-gradient(160deg,#0e1428,#090d1b); border:1px solid var(--border); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .svc-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .svc-name { font-size:16px; font-weight:900; letter-spacing:.3px; word-break:break-word; }
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:7px; font-size:10.5px; font-weight:800; letter-spacing:.4px; }
+  .b-run { background:rgba(0,255,156,.16); color:var(--accent); border:1px solid rgba(0,255,156,.45); }
+  .b-stop { background:rgba(255,59,107,.16); color:#ff6b8d; border:1px solid rgba(255,59,107,.4); }
+  .b-start { background:rgba(255,176,32,.16); color:#ffd166; border:1px solid rgba(255,176,32,.4); }
+  .b-owner { background:#1e293b; color:#fde047; border:1px solid #334155; }
+  .b-mode { background:#0e2a38; color:#67e8f9; border:1px solid #155e75; }
+  .b-port { background:#1e1b4b; color:#c4b5fd; font-family:ui-monospace,monospace; }
+  .cmd-line { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; color:#93c5fd; background:#060a16; border:1px solid #182340; padding:7px 10px; border-radius:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .url-box { background:#06110e; border:1px solid rgba(0,255,156,.35); border-radius:11px; padding:9px 10px; display:flex; flex-direction:column; gap:6px; }
+  .url-row { display:flex; gap:6px; align-items:center; }
+  .url-text { flex:1; font-family:ui-monospace,monospace; font-size:11.5px; color:#d1fae5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .icon-bar { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .icon-btn { height:38px; border-radius:10px; border:1px solid var(--border); background:#10182e; color:var(--text); cursor:pointer; font-size:15px; display:grid; place-items:center; transition:.15s; }
+  .icon-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .icon-btn.stop { background:rgba(255,59,107,.16); border-color:rgba(255,59,107,.45); color:#ff6b8d; }
+  .icon-btn.play { background:rgba(0,255,156,.16); border-color:rgba(0,255,156,.45); color:var(--accent); }
+
+  .field { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
+  .field label { font-size:12px; font-weight:700; color:var(--muted); }
+  .input, .select, .textarea { width:100%; background:#070c1a; border:1px solid var(--border); color:var(--text); border-radius:10px; padding:10px 12px; font-size:13.5px; outline:none; }
+  .input:focus, .select:focus, .textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+  .textarea { min-height:90px; font-family:ui-monospace,monospace; font-size:12px; resize:vertical; }
+
+  .auth-wrap { min-height:100vh; display:grid; place-items:center; padding:18px; position:relative; z-index:2; }
+  .auth-card { width:100%; max-width:440px; background:rgba(10,15,32,.95); border:1px solid rgba(0,255,156,.42); border-radius:20px; padding:22px; box-shadow:0 0 40px var(--glow); }
+  .auth-tabs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin:14px 0; }
+  .auth-tab { padding:9px 6px; border-radius:10px; border:1px solid var(--border); background:#070b18; color:var(--muted); font-weight:800; font-size:12px; cursor:pointer; }
+  .auth-tab.active { background:var(--accent); color:#04110b; border-color:var(--accent); }
+
+  .modal-bg { position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.74); backdrop-filter:blur(5px); display:flex; align-items:center; justify-content:center; padding:10px; }
+  .modal { width:100%; max-width:740px; max-height:92vh; background:#090f20; border:1px solid rgba(0,255,156,.45); border-radius:18px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 0 40px rgba(0,0,0,.6); }
+  .modal-head { padding:12px 14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; background:#070c1a; }
+  .modal-body { padding:14px; overflow-y:auto; flex:1; }
+  .ctrl-tabs { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:8px 10px; background:#070c1a; border-bottom:1px solid var(--border); }
+  .ctrl-tab { padding:8px 4px; border-radius:9px; border:1px solid transparent; background:#0e162b; color:var(--muted); font-size:10.5px; font-weight:900; cursor:pointer; }
+  .ctrl-tab.active { color:var(--accent); border-color:var(--accent); background:rgba(0,255,156,.1); }
+
+  .terminal { background:#03060f; border:1px solid #16223c; border-radius:12px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.8px; line-height:1.45; color:#7ef9c0; min-height:200px; max-height:360px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; }
+  .ep-card { background:#060c1a; border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:8px; }
+  .ep-method { font-size:10.5px; font-weight:900; padding:2px 7px; border-radius:5px; }
+  .m-GET { background:#052e16; color:#4ade80; }
+  .m-POST { background:#172554; color:#60a5fa; }
+  .m-PUT, .m-PATCH { background:#3b2606; color:#fbbf24; }
+  .m-DELETE { background:#3f0d1b; color:#fb7185; }
+
+  .float-bar { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:50; display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:rgba(9,14,28,.92); backdrop-filter:blur(14px); border:1px solid var(--accent-2); box-shadow:0 0 24px var(--glow); }
+  .fb-btn { border:none; background:transparent; color:var(--text); font-weight:900; font-size:11.5px; padding:7px 11px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+  .fb-btn.active { background:rgba(0,255,156,.18); color:var(--accent); }
+
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { padding:9px 8px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
+  th { color:var(--accent); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+
+  .toast { position:fixed; top:66px; right:14px; z-index:120; padding:10px 14px; border-radius:11px; background:#0d172c; border:1px solid var(--accent); color:var(--text); font-weight:700; font-size:12.5px; box-shadow:0 10px 28px rgba(0,0,0,.5); max-width:320px; }
+  .toast.err { border-color:var(--danger); color:#ff9ab1; }
+  .plan-grid { display:grid; grid-template-columns:1fr; gap:12px; }
+  @media(min-width:680px){ .plan-grid { grid-template-columns:1fr 1fr; } }
+  .plan-card { background:linear-gradient(155deg,#0f1730,#090f20); border:1px solid rgba(0,217,255,.35); border-radius:16px; padding:16px; }
+  .plan-price { font-size:26px; font-weight:900; color:var(--accent); }
+  .stat-row { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px; }
+  @media(min-width:640px){ .stat-row { grid-template-columns:repeat(4,1fr); } }
+  .stat-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; }
+  .stat-val { font-size:22px; font-weight:900; color:var(--accent); }
+  .stat-lbl { font-size:11px; color:var(--muted); font-weight:700; }
+</style>
+</head>
+<body class="fx-on">
+
+<div id="toastBox"></div>
+
+<!-- AUTH SCREEN -->
+<div id="authView" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div style="text-align:center">
+      <div class="brand-title" style="font-size:20px" id="authBrand">ETHAN HOSTING VPS</div>
+      <div class="brand-sub" style="margin-top:4px">BOT • HTML • JS • API • GEMINI 3 FLASH AI</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('user-login',this)">USER LOGIN</button>
+      <button class="auth-tab" onclick="switchAuthTab('user-reg',this)">REGISTER</button>
+      <button class="auth-tab" onclick="switchAuthTab('admin-login',this)">ADMIN</button>
+    </div>
+
+    <div id="tab-user-login">
+      <div class="field"><label>Username</label><input class="input" id="loginUser" placeholder="Enter your username"></div>
+      <div class="field"><label>Password</label><input class="input" id="loginPass" type="password" placeholder="Enter your password"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doUserLogin()">LOGIN TO PORTAL</button>
+    </div>
+
+    <div id="tab-user-reg" class="hidden">
+      <div class="field"><label>Choose Username</label><input class="input" id="regUser" placeholder="e.g. rahim_dev"></div>
+      <div class="field"><label>Password</label><input class="input" id="regPass" type="password" placeholder="Min 4 characters"></div>
+      <div class="field"><label>Telegram Username (optional)</label><input class="input" id="regTg" placeholder="@your_username"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doUserRegister()">CREATE FREE ACCOUNT</button>
+    </div>
+
+    <div id="tab-admin-login" class="hidden">
+      <div class="field"><label>Ultra Admin Password</label><input class="input" id="adminPass" type="password" placeholder="Enter Admin Password"></div>
+      <button class="btn btn-purple" style="width:100%" onclick="doAdminLogin()">UNLOCK ULTRA ADMIN</button>
+    </div>
+
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted)">
+      <span>bKash: <b style="color:var(--accent)" id="authBkash">01964148543</b></span>
+      <a href="https://t.me/bmethan_69" target="_blank" id="authTg" style="font-weight:800">@bmethan_69</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appView" class="app-shell hidden">
+  <header class="topbar">
+    <div class="tb-left">
+      <button class="menu-btn" onclick="toggleSidebar(true)">☰</button>
+      <div style="min-width:0">
+        <div class="brand-title" id="topBrand">ETHAN HOSTING VPS</div>
+        <div class="brand-sub" id="topRole">[ULTRA ADMIN]</div>
+      </div>
+    </div>
+    <div class="metrics">
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">বাং</button>
+      <div class="metric-pill" id="cpuPill">CPU<span id="cpuVal">0%</span></div>
+      <div class="metric-pill" id="ramPill">RAM<span id="ramVal">0%</span></div>
+    </div>
+  </header>
+
+  <div id="sbBackdrop" class="drawer-backdrop hidden" onclick="toggleSidebar(false)"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">ETHAN</div>
+      <div>
+        <div style="font-weight:900;color:var(--accent);font-size:13px">ADMIN CONSOLE</div>
+        <div style="font-size:11.5px;color:var(--muted)" id="sbUserName">@bmethan_69</div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <button class="active" data-page="dashboard" onclick="openPage('dashboard')" id="nav-dashboard">📊 Dashboard</button>
+      <button data-page="aibuilder" onclick="openPage('aibuilder')" id="nav-aibuilder">🤖 AI Bot Builder</button>
+      <button data-page="servers" onclick="openPage('servers')" id="nav-servers">🖥 All Servers & Files</button>
+      <button data-page="redeem" onclick="openPage('redeem')" id="nav-redeem">🎟 Redeem Codes <span id="sbCodeCount"></span></button>
+      <button data-page="customers" class="admin-only hidden" onclick="openPage('customers')" id="nav-customers">👥 Customers</button>
+      <button data-page="pricing" onclick="openPage('pricing')" id="nav-pricing">💎 Pricing (BDT) / bKash</button>
+      <button data-page="orders" onclick="openPage('orders')" id="nav-orders">🧾 bKash Orders <span id="sbOrderCount"></span></button>
+      <button data-page="settings" class="admin-only hidden" onclick="openPage('settings')" id="nav-settings">🎨 AI & Settings</button>
+    </div>
+    <div class="sb-foot">
+      <a class="btn btn-cyan btn-sm" id="sbTgLink" href="https://t.me/bmethan_69" target="_blank">✈️ Telegram @bmethan_69</a>
+      <button class="btn btn-danger btn-sm" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <main class="container">
+    <!-- DASHBOARD -->
+    <section id="page-dashboard">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-val" id="stTotal">0</div><div class="stat-lbl">TOTAL SERVERS</div></div>
+        <div class="stat-card"><div class="stat-val" id="stRun">0</div><div class="stat-lbl">RUNNING NOW</div></div>
+        <div class="stat-card"><div class="stat-val" id="stLimit">1</div><div class="stat-lbl">SERVER LIMIT</div></div>
+        <div class="stat-card"><div class="stat-val" id="stGuard">OK</div><div class="stat-lbl">CPU GUARD</div></div>
+      </div>
+
+      <div class="row" style="margin-bottom:10px;justify-content:space-between">
+        <div class="row" id="adminFilters">
+          <button class="pill-filter active" onclick="setFilter('all',this)">All</button>
+          <button class="pill-filter admin-only hidden" onclick="setFilter('admin',this)">Admin Only</button>
+          <button class="pill-filter admin-only hidden" onclick="setFilter('customers',this)">Customers Only</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-cyan btn-sm" onclick="openPage('aibuilder')">🤖 AI Bot Builder</button>
+          <button class="btn btn-purple btn-sm" onclick="openDeployModal(true)">⚡ Quick ZIP</button>
+          <button class="btn btn-primary btn-sm" onclick="openDeployModal(false)">+ Deploy</button>
+        </div>
+      </div>
+
+      <div id="cpuGuardBanner" class="panel hidden" style="border-color:var(--danger);margin-bottom:10px;color:#ff8fa8;font-weight:700">
+        ⚠️ CPU Crash Guard active — high load detected. New starts are throttled to protect Render/Railway.
+      </div>
+
+      <div id="svcGrid" class="svc-grid"></div>
+      <div id="emptySvc" class="panel hidden" style="text-align:center;padding:30px;margin-top:12px">
+        <div style="font-size:32px;margin-bottom:8px">🚀</div>
+        <div style="font-weight:800;margin-bottom:6px">No servers deployed yet</div>
+        <div style="color:var(--muted);font-size:13px;margin-bottom:14px">Use <b>AI Bot Builder</b> (paste code + token + commands) or upload a ZIP/script.</div>
+        <div class="row" style="justify-content:center">
+          <button class="btn btn-cyan" onclick="openPage('aibuilder')">🤖 AI Bot Builder</button>
+          <button class="btn btn-primary" onclick="openDeployModal(false)">+ Deploy Server</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI BOT BUILDER (GEMINI 3 FLASH) -->
+    <section id="page-aibuilder" class="hidden">
+      <div class="panel" style="border-color:rgba(0,217,255,.45);margin-bottom:12px">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div>
+            <h3 style="margin:0;color:var(--accent)">🤖 Gemini 3 Flash — AI Bot & Code Auto-Runner</h3>
+            <div style="font-size:12px;color:var(--muted)" id="aiStatusLine">Model: gemini-3.5-flash-lite</div>
+          </div>
+          <span class="badge b-run" id="aiReadyBadge">READY</span>
+        </div>
+
+        <div class="row">
+          <div class="field" style="flex:1;min-width:150px"><label>Bot / Project Name *</label><input class="input" id="aiBotName" placeholder="e.g. ETHAN_AI_BOT"></div>
+          <div class="field" style="flex:1;min-width:150px"><label>Language / Runtime (All Languages)</label>
+            <select class="select" id="aiLang">
+              <option value="python">Python (Telegram Bot)</option>
+              <option value="python-flask">Python (Flask API / Web)</option>
+              <option value="python-fastapi">Python (FastAPI)</option>
+              <option value="javascript">JavaScript (Node.js)</option>
+              <option value="html">HTML / CSS / JS Site</option>
+              <option value="php">PHP</option>
+              <option value="bash">Bash / Shell</option>
+              <option value="go">Go (Golang)</option>
+              <option value="ruby">Ruby</option>
+              <option value="java">Java</option>
+              <option value="cpp">C++</option>
+              <option value="c">C</option>
+              <option value="rust">Rust</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field" style="flex:1;min-width:170px"><label>Telegram Bot Token (auto-saved in .env)</label><input class="input" id="aiBotToken" placeholder="123456:ABC-DEF..."></div>
+          <div class="field" style="flex:1;min-width:150px"><label>Admin Telegram ID (auto-saved in .env)</label><input class="input" id="aiAdminId" placeholder="e.g. 5812345678"></div>
+        </div>
+
+        <div class="field">
+          <label>Commands & Behavior (কি কি কমান্ড থাকবে)</label>
+          <div class="row" style="margin-bottom:6px">
+            <button type="button" class="btn btn-sm" onclick="addCmdChip('/start: Welcome & menu')">+ /start</button>
+            <button type="button" class="btn btn-sm" onclick="addCmdChip('/help: Show all commands')">+ /help</button>
+            <button type="button" class="btn btn-sm" onclick="addCmdChip('/status: Server & admin status')">+ /status</button>
+            <button type="button" class="btn btn-sm" onclick="addCmdChip('/ai: Reply using Gemini AI')">+ /ai</button>
+            <button type="button" class="btn btn-sm" onclick="addCmdChip('/info: Show user ID & info')">+ /info</button>
+          </div>
+          <textarea class="textarea" id="aiCommands" placeholder="/start: Welcome message&#10;/help: Show command list&#10;/status: Check server status"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Paste Code OR Write Prompt (Bangla / Banglish / English)</label>
+          <textarea class="textarea" id="aiPrompt" style="min-height:130px" placeholder="শুধু কোড পেস্ট করো বা লিখে বলো বট কী করবে — Gemini 3 Flash নিজে ফিক্স করে Bot Token ও Admin ID বসিয়ে রান করে দিবে!"></textarea>
+        </div>
+
+        <div class="row" style="margin-bottom:10px">
+          <div class="field" style="flex:1;min-width:180px;margin:0"><label>Optional: Your Own Gemini API Key (overrides admin key)</label><input class="input" id="aiUserKey" type="password" placeholder="AIza..."></div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:18px"><input type="checkbox" id="aiAutoStart" checked> Auto-Run Live Immediately</label>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%" id="aiBuildBtn" onclick="buildWithAi()">⚡ BUILD &amp; RUN LIVE WITH GEMINI 3 FLASH</button>
+        <div id="aiBuildOut" class="terminal hidden" style="margin-top:10px;min-height:120px"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 8px;color:var(--accent-2)">💬 Quick AI Coder Chat (Gemini 3 Flash)</h3>
+        <div class="row">
+          <input class="input" id="aiChatIn" style="flex:1" placeholder="Ask any coding/error/command question in Bangla or English..." onkeydown="if(event.key==='Enter')askAiChat()">
+          <button class="btn btn-cyan" onclick="askAiChat()">Ask AI</button>
+        </div>
+        <div id="aiChatOut" class="terminal hidden" style="margin-top:8px;min-height:100px"></div>
+      </div>
+    </section>
+
+    <!-- REDEEM CODES -->
+    <section id="page-redeem" class="hidden">
+      <div class="panel" style="margin-bottom:12px">
+        <h3 style="margin:0 0 10px;color:var(--accent)">🎟 Redeem a Code</h3>
+        <div class="row">
+          <input class="input" id="redeemInput" style="flex:1;min-width:180px" placeholder="Enter code e.g. ETHAN-PRO99">
+          <button class="btn btn-primary" onclick="submitRedeem()">REDEEM NOW</button>
+        </div>
+      </div>
+
+      <div class="panel admin-only hidden" style="margin-bottom:12px">
+        <h3 style="margin:0 0 10px;color:var(--accent-2)">Admin: Create Redeem Code</h3>
+        <div class="row">
+          <input class="input" id="newCode" style="flex:1;min-width:140px" placeholder="Custom code (blank = auto)">
+          <input class="input" id="newCodePlan" style="width:120px" value="Pro" placeholder="Plan">
+          <input class="input" id="newCodeBonus" type="number" style="width:100px" value="2" placeholder="+Slots">
+          <input class="input" id="newCodeDays" type="number" style="width:100px" value="30" placeholder="Days">
+          <input class="input" id="newCodeUses" type="number" style="width:100px" value="1" placeholder="Max uses">
+          <button class="btn btn-primary" onclick="createRedeemCode()">GENERATE</button>
+        </div>
+      </div>
+
+      <div class="panel admin-only hidden">
+        <h3 style="margin:0 0 10px">Active Codes</h3>
+        <div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Plan</th><th>+Slots</th><th>Days</th><th>Used</th><th></th></tr></thead><tbody id="codesTbody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS (ADMIN) -->
+    <section id="page-customers" class="hidden">
+      <div class="panel">
+        <h3 style="margin:0 0 10px;color:var(--accent)">👥 Customers & Server Limits</h3>
+        <div class="tbl-wrap"><table><thead><tr><th>Username</th><th>Role</th><th>Plan</th><th>Servers</th><th>Limit</th><th>Actions</th></tr></thead><tbody id="usersTbody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- PRICING & BKASH -->
+    <section id="page-pricing" class="hidden">
+      <div class="panel" style="margin-bottom:12px;border-color:#e2136e">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+          <div>
+            <div style="font-size:12px;color:#ff80b5;font-weight:900">BKASH SEND MONEY (PERSONAL)</div>
+            <div style="font-size:24px;font-weight:900;color:#fff" id="bkashDisplay">01964148543</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" onclick="copyText(document.getElementById('bkashDisplay').textContent)">Copy Number</button>
+            <a class="btn btn-cyan btn-sm" id="priceTgBtn" href="https://t.me/bmethan_69" target="_blank">Support @bmethan_69</a>
+          </div>
+        </div>
+      </div>
+      <div id="plansGrid" class="plan-grid"></div>
+    </section>
+
+    <!-- BKASH ORDERS -->
+    <section id="page-orders" class="hidden">
+      <div class="panel">
+        <h3 style="margin:0 0 10px;color:var(--accent)">🧾 bKash Subscription Orders</h3>
+        <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Plan</th><th>Amount</th><th>Sender</th><th>TrxID</th><th>Status</th><th>Action</th></tr></thead><tbody id="ordersTbody"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS (ADMIN) -->
+    <section id="page-settings" class="hidden">
+      <div class="panel">
+        <h3 style="margin:0 0 12px;color:var(--accent)">🎨 Brand, Gemini 3 Flash AI & CPU Guard Settings</h3>
+        <div class="field"><label>Google AI Studio Gemini API Key (<span id="gemKeyState">Not set</span>)</label><input class="input" type="password" id="setGemKey" placeholder="Paste AIza... (leave blank to keep existing)"></div>
+        <div class="field"><label>Gemini Model</label>
+          <select class="select" id="setGemModel">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Gemini 3.5 Flash-Lite — Default)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Gemini 3 Flash)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (Stable Flash)</option>
+          </select>
+        </div>
+        <div class="field"><label>Brand Name</label><input class="input" id="setBrand"></div>
+        <div class="field"><label>Telegram Username (no @)</label><input class="input" id="setTg"></div>
+        <div class="field"><label>bKash Number</label><input class="input" id="setBkash"></div>
+        <div class="row">
+          <div class="field" style="flex:1"><label>CPU Crash Guard Threshold (%)</label><input class="input" type="number" id="setCpu"></div>
+          <div class="field" style="flex:1"><label>Auto-Refresh Interval (sec)</label><input class="input" type="number" id="setRefresh"></div>
+        </div>
+        <div class="field"><label>Allow Public User Signup</label>
+          <select class="select" id="setSignup"><option value="1">Yes — Open</option><option value="0">No — Closed</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">SAVE SETTINGS</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- DEPLOY MODAL -->
+<div id="deployModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <div style="font-weight:900;color:var(--accent)">🚀 Deploy Cloud Service (All Languages)</div>
+      <button class="btn btn-sm" onclick="closeModal('deployModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="deployForm" onsubmit="submitDeploy(event)">
+        <div class="field admin-only hidden" id="ownerField"><label>Assign Owner</label><select class="select" name="owner_id" id="deployOwner"></select></div>
+        <div class="row">
+          <div class="field" style="flex:1;min-width:140px"><label>Service Mode</label>
+            <select class="select" name="mode"><option value="auto">Auto-Detect (All Languages)</option><option value="web">Web / API Server</option><option value="bot">Telegram Bot / Worker</option><option value="static">Static HTML / JS Site</option></select>
+          </div>
+          <div class="field" style="flex:1;min-width:160px"><label>Service Name *</label><input class="input" name="name" required placeholder="e.g. ETHAN_API_BOT"></div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1;min-width:140px"><label>Public URL Slug (optional)</label><input class="input" name="slug" placeholder="auto-from-name"></div>
+          <div class="field" style="flex:1;min-width:160px"><label>1-Click Starter Blueprint</label>
+            <select class="select" name="blueprint"><option value="">— None —</option><option value="flask-api">Flask JSON API</option><option value="tg-bot">Telegram Echo Bot</option><option value="html-site">Futuristic HTML Site</option></select>
+          </div>
+        </div>
+        <div class="panel" style="margin-bottom:10px;background:#060b18">
+          <div style="font-size:12px;font-weight:800;color:var(--accent-2);margin-bottom:6px">📦 Project ZIP Auto-Deploy</div>
+          <input type="file" name="zip_file" id="deployZip" accept=".zip" class="input">
+          <div style="font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 6px">Or Upload Files (.py, .js, .html, .php, .go, .sh, .c, .cpp, .java, .rb, .rs)</div>
+          <input type="file" name="files" multiple class="input">
+        </div>
+        <div class="field"><label>Or GitHub Repo URL (optional)</label><input class="input" name="github_url" placeholder="https://github.com/user/repo"></div>
+        <div class="row">
+          <div class="field" style="flex:1"><label>Branch</label><input class="input" name="github_branch" value="main"></div>
+          <div class="field" style="flex:1"><label>Private Repo PAT (optional)</label><input class="input" name="github_pat" placeholder="ghp_..."></div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1"><label>Build Command (optional)</label><input class="input" name="build_cmd" placeholder="auto-detect"></div>
+          <div class="field" style="flex:1"><label>Start Command (optional)</label><input class="input" name="start_cmd" placeholder="auto-detect"></div>
+        </div>
+        <div class="row" style="margin:8px 0 14px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" name="auto_build" value="1" checked> Auto-run Build</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" name="auto_start" value="1" checked> Auto-Start after deploy</label>
+        </div>
+        <button class="btn btn-primary" style="width:100%" type="submit" id="deploySubmitBtn">🚀 DEPLOY SERVICE</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICE CONTROL MODAL -->
+<div id="ctrlModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div style="font-weight:900;color:var(--accent)" id="ctrlTitle">SERVICE</div>
+        <div style="font-size:11px;color:var(--muted)" id="ctrlMeta">ID: —</div>
+      </div>
+      <button class="btn btn-sm" onclick="closeCtrl()">✕</button>
+    </div>
+    <div class="ctrl-tabs">
+      <button class="ctrl-tab active" onclick="switchCtrlTab('console',this)">&gt;_CONSOLE</button>
+      <button class="ctrl-tab" onclick="switchCtrlTab('shell',this)">&gt;_SHELL</button>
+      <button class="ctrl-tab" onclick="switchCtrlTab('api',this)">⚡API & URL</button>
+      <button class="ctrl-tab" onclick="switchCtrlTab('files',this)">📁FILES</button>
+      <button class="ctrl-tab" onclick="switchCtrlTab('env',this)">🔑ENV</button>
+    </div>
+    <div class="modal-body">
+      <div id="ctab-console">
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn btn-primary btn-sm" onclick="svcAction(activeSvcId,'start')">▶ START</button>
+          <button class="btn btn-danger btn-sm" onclick="svcAction(activeSvcId,'stop')">■ STOP</button>
+          <button class="btn btn-warn btn-sm" onclick="svcAction(activeSvcId,'restart')">↻ RESTART</button>
+          <button class="btn btn-cyan btn-sm" onclick="svcAction(activeSvcId,'build')">⚙ BUILD</button>
+          <button class="btn btn-purple btn-sm" onclick="svcAction(activeSvcId,'redeploy')">🚀 REDEPLOY</button>
+        </div>
+        <div class="terminal" id="consoleOut">Loading logs...</div>
+      </div>
+
+      <div id="ctab-shell" class="hidden">
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn btn-sm" onclick="runQuickCmd('ls -la')">ls -la</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('python3 -V')">python3</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('pip list')">pip list</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('node -v')">node</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('npm -v')">npm</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('php -v')">php</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('go version')">go</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('gcc --version')">gcc</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('java -version')">java</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('ruby -v')">ruby</button>
+          <button class="btn btn-sm" onclick="runQuickCmd('git status')">git</button>
+          <button class="btn btn-danger btn-sm" onclick="shellOut.textContent=''">Clear</button>
+        </div>
+        <div class="terminal" id="shellOut">⚡ ETHAN All-Language Interactive Shell Ready.</div>
+        <div class="row" style="margin-top:8px">
+          <input class="input" id="shellInput" style="flex:1" placeholder="Enter any bash/python/node/php/go/gcc/git command..." onkeydown="if(event.key==='Enter')runShell()">
+          <button class="btn btn-primary" onclick="runShell()">▶ RUN</button>
+        </div>
+      </div>
+
+      <div id="ctab-api" class="hidden">
+        <div class="panel" style="margin-bottom:10px;background:#060f16;border-color:rgba(0,255,156,.35)">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <b style="color:var(--accent)">Public Hosted Website & API Gateway</b>
+            <button class="btn btn-primary btn-sm" onclick="loadEndpoints()">↻ Re-Scan API Files</button>
+          </div>
+          <div class="field"><label>Website / Primary App URL</label><div class="url-row"><div class="url-text" id="apiAppUrl"></div><button class="btn btn-sm" onclick="copyText(document.getElementById('apiAppUrl').textContent)">Copy</button></div></div>
+          <div class="field"><label>Direct API Prefix</label><div class="url-row"><div class="url-text" id="apiPrefixUrl"></div><button class="btn btn-sm" onclick="copyText(document.getElementById('apiPrefixUrl').textContent)">Copy</button></div></div>
+        </div>
+        <h4 style="margin:8px 0;color:var(--accent-2)">Auto-Captured Ready API Endpoints (<span id="epCount">0</span>)</h4>
+        <div id="epList"></div>
+        <div class="panel" style="margin-top:12px;background:#060c18">
+          <h4 style="margin:0 0 8px;color:var(--accent)">🧪 Live API Endpoint Tester</h4>
+          <div class="row" style="margin-bottom:8px">
+            <select class="select" id="testMethod" style="width:105px"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select>
+            <input class="input" id="testPath" style="flex:1" value="/" placeholder="/endpoint?param=value">
+          </div>
+          <textarea class="textarea" id="testBody" placeholder="Optional JSON body for POST/PUT"></textarea>
+          <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="runApiTest()">🚀 TEST</button>
+          <div id="testMeta" style="font-size:12px;color:var(--accent-2);margin:8px 0 4px"></div>
+          <div class="terminal" id="testOut" style="min-height:110px">Ready to test...</div>
+        </div>
+      </div>
+
+      <div id="ctab-files" class="hidden">
+        <div class="row" style="margin-bottom:8px">
+          <input class="input" id="newFileName" style="flex:1" placeholder="new file path e.g. app.py">
+          <button class="btn btn-primary btn-sm" onclick="createFile()">+ New</button>
+          <label class="btn btn-cyan btn-sm" style="cursor:pointer">↑ Upload<input type="file" hidden onchange="uploadFileToSvc(this)"></label>
+        </div>
+        <div id="fileList" style="margin-bottom:10px"></div>
+        <div id="fileEditor" class="hidden">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+            <b id="editingPath" style="color:var(--accent)"></b>
+            <button class="btn btn-primary btn-sm" onclick="saveFileContent()">💾 Save File</button>
+          </div>
+          <textarea class="textarea" id="fileContent" style="min-height:220px"></textarea>
+        </div>
+      </div>
+
+      <div id="ctab-env" class="hidden">
+        <div id="envRows"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-sm" onclick="addEnvRow('','')">+ Add Variable</button>
+          <button class="btn btn-primary btn-sm" onclick="saveEnvVars()">💾 Save ENV VARS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BKASH ORDER MODAL -->
+<div id="bkashModal" class="modal-bg hidden">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head">
+      <div style="font-weight:900;color:#ff80b5">💳 Pay via bKash</div>
+      <button class="btn btn-sm" onclick="closeModal('bkashModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="bkashPlanInfo" class="panel" style="margin-bottom:10px;background:#1a0c18;border-color:#e2136e"></div>
+      <div class="field"><label>Your bKash Sender Number</label><input class="input" id="bkSender" placeholder="01XXXXXXXXX"></div>
+      <div class="field"><label>Transaction ID (TrxID)</label><input class="input" id="bkTrx" placeholder="e.g. BL98XYZ123"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="submitBkashOrder()">SUBMIT PAYMENT</button>
+    </div>
+  </div>
+</div>
+
+<div class="float-bar">
+  <button class="fb-btn" id="musicBtn" onclick="toggleMusic()">🎵 MUSIC OFF</button>
+  <button class="fb-btn active" onclick="cycleTheme()">⚡ RGB</button>
+  <button class="fb-btn active" id="fxBtn" onclick="toggleFx()">&lt;/&gt; FX</button>
+</div>
+
+<script>
+let CURRENT_USER = null;
+let SETTINGS = {};
+let SERVICES = [];
+let SVC_FILTER = 'all';
+let activeSvcId = null;
+let activeCtrlTab = 'console';
+let refreshTimer = null;
+let logTimer = null;
+let selectedPlanId = null;
+let LANG = 'en';
+const THEMES = ['','theme-cyan','theme-purple','theme-red','theme-gold'];
+let themeIdx = 0;
+
+function toggleLang(){
+  LANG = LANG === 'en' ? 'bn' : 'en';
+  langBtn.textContent = LANG === 'en' ? 'বাং' : 'EN';
+  const map = LANG === 'bn'
+    ? {dashboard:'📊 ড্যাশবোর্ড', aibuilder:'🤖 AI বট বিল্ডার', servers:'🖥 সব সার্ভার ও ফাইল', redeem:'🎟 রিডিম কোড', customers:'👥 কাস্টমার', pricing:'💎 প্রাইসিং / বিকাশ', orders:'🧾 বিকাশ অর্ডার', settings:'🎨 AI ও সেটিংস'}
+    : {dashboard:'📊 Dashboard', aibuilder:'🤖 AI Bot Builder', servers:'🖥 All Servers & Files', redeem:'🎟 Redeem Codes', customers:'👥 Customers', pricing:'💎 Pricing (BDT) / bKash', orders:'🧾 bKash Orders', settings:'🎨 AI & Settings'};
+  Object.entries(map).forEach(([k,v])=>{ const el=document.getElementById('nav-'+k); if(el) el.textContent=v; });
+}
+
+function toast(msg, isErr=false){
+  const el = document.createElement('div');
+  el.className = 'toast' + (isErr?' err':'');
+  el.textContent = msg;
+  toastBox.appendChild(el);
+  setTimeout(()=>el.remove(), 3400);
+}
+async function api(url, opts={}){
+  const r = await fetch(url, opts);
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+  return data;
+}
+function copyText(txt){ navigator.clipboard?.writeText(txt).then(()=>toast('Copied!')); }
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+function toggleSidebar(open){ sidebar.classList.toggle('open', open); sbBackdrop.classList.toggle('hidden', !open); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function cycleTheme(){
+  document.body.classList.remove(...THEMES.filter(Boolean));
+  themeIdx = (themeIdx + 1) % THEMES.length;
+  if(THEMES[themeIdx]) document.body.classList.add(THEMES[themeIdx]);
+  toast('RGB Theme Switched!');
+}
+function toggleFx(){
+  const on = document.body.classList.toggle('fx-on');
+  fxBtn.classList.toggle('active', on);
+}
+let audioCtx=null, musicOsc=null, musicOn=false;
+function toggleMusic(){
+  musicOn = !musicOn;
+  if(musicOn){
+    try{
+      audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type='sine'; o.frequency.value=110; g.gain.value=0.02;
+      o.connect(g); g.connect(audioCtx.destination); o.start(); musicOsc=o;
+      musicBtn.textContent='🎵 MUSIC ON'; musicBtn.classList.add('active');
+    }catch(e){}
+  }else{
+    try{ musicOsc?.stop(); musicOsc=null; }catch(e){}
+    musicBtn.textContent='🎵 MUSIC OFF'; musicBtn.classList.remove('active');
+  }
+}
+
+function switchAuthTab(tab, btn){
+  document.querySelectorAll('.auth-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['user-login','user-reg','admin-login'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab));
+}
+async function doUserLogin(){
+  try{ const d = await api('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:loginUser.value,password:loginPass.value})}); CURRENT_USER = d.user; enterApp(); }
+  catch(e){ toast(e.message,true); }
+}
+async function doUserRegister(){
+  try{ const d = await api('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:regUser.value,password:regPass.value,telegram:regTg.value})}); CURRENT_USER = d.user; toast('Account created!'); enterApp(); }
+  catch(e){ toast(e.message,true); }
+}
+async function doAdminLogin(){
+  try{ const d = await api('/api/auth/admin-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:adminPass.value})}); CURRENT_USER = d.user; enterApp(); }
+  catch(e){ toast(e.message,true); }
+}
+async function doLogout(){ await api('/api/auth/logout',{method:'POST'}); CURRENT_USER=null; clearInterval(refreshTimer); location.reload(); }
+
+async function boot(){
+  try{
+    const d = await api('/api/auth/me');
+    SETTINGS = d.settings || {};
+    applySettingsUI();
+    if(d.authenticated){ CURRENT_USER = d.user; enterApp(); }
+    else authView.classList.remove('hidden');
+  }catch(e){ authView.classList.remove('hidden'); }
+}
+function applySettingsUI(){
+  const brand = SETTINGS.brand_name || 'ETHAN HOSTING VPS';
+  const tg = SETTINGS.telegram || 'bmethan_69';
+  const bk = SETTINGS.bkash_number || '01964148543';
+  ['authBrand','topBrand'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=brand; });
+  ['authBkash','bkashDisplay'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=bk; });
+  ['authTg','sbTgLink','priceTgBtn'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.href='https://t.me/'+tg; if(id==='authTg') el.textContent='@'+tg; }});
+  aiStatusLine.textContent = 'Model: ' + (SETTINGS.gemini_model || 'gemini-3.5-flash-lite');
+  aiReadyBadge.textContent = SETTINGS.gemini_key_set ? 'GEMINI 3 FLASH READY' : 'KEY OPTIONAL / FALLBACK';
+}
+function enterApp(){
+  authView.classList.add('hidden'); appView.classList.remove('hidden');
+  const isAdmin = CURRENT_USER.role === 'admin';
+  topRole.textContent = isAdmin ? '[ULTRA ADMIN]' : `[USER • ${CURRENT_USER.plan_name}]`;
+  sbUserName.textContent = '@' + CURRENT_USER.username;
+  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden', !isAdmin));
+  openPage('dashboard'); refreshAll();
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(refreshStatsAndServices, Math.max(2, parseInt(SETTINGS.auto_refresh_sec||'3'))*1000);
+}
+
+function openPage(page){
+  toggleSidebar(false);
+  document.querySelectorAll('.sb-nav button').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
+  ['dashboard','aibuilder','redeem','customers','pricing','orders','settings'].forEach(p=>{
+    const el = document.getElementById('page-'+p);
+    if(el) el.classList.toggle('hidden', !(p===page || (page==='servers' && p==='dashboard')));
+  });
+  if(page==='dashboard'||page==='servers') loadServices();
+  if(page==='redeem' && CURRENT_USER.role==='admin') loadRedeemCodes();
+  if(page==='customers') loadUsers();
+  if(page==='pricing') loadPlans();
+  if(page==='orders') loadOrders();
+  if(page==='settings') loadSettingsForm();
+}
+function setFilter(flt, btn){
+  SVC_FILTER = flt;
+  document.querySelectorAll('#adminFilters .pill-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); loadServices();
+}
+async function refreshAll(){ await Promise.all([refreshStats(), loadServices()]); }
+async function refreshStatsAndServices(){
+  await refreshStats();
+  if(!document.getElementById('page-dashboard').classList.contains('hidden')) await loadServices();
+}
+async function refreshStats(){
+  try{
+    const d = await api('/api/stats');
+    cpuVal.textContent = d.cpu_percent + '%';
+    ramVal.textContent = d.ram_percent + '%';
+    cpuPill.classList.toggle('danger', d.cpu_percent >= 90);
+    cpuPill.classList.toggle('warn', d.cpu_percent >= 70 && d.cpu_percent < 90);
+    cpuGuardBanner.classList.toggle('hidden', !d.cpu_guard_triggered);
+    stTotal.textContent = d.total_services;
+    stRun.textContent = d.running_services;
+    stLimit.textContent = CURRENT_USER.role==='admin' ? '∞' : d.user.server_limit;
+    stGuard.textContent = d.cpu_guard_triggered ? 'THROTTLE' : 'OK';
+    aiReadyBadge.textContent = d.gemini_ready ? 'GEMINI 3 FLASH READY' : 'KEY OPTIONAL / FALLBACK';
+    aiStatusLine.textContent = 'Model: ' + (d.gemini_model || 'gemini-3.5-flash-lite');
+    CURRENT_USER = d.user;
+    if(d.pending_orders) sbOrderCount.textContent = `(${d.pending_orders})`;
+    if(d.active_codes) sbCodeCount.textContent = `(${d.active_codes})`;
+  }catch(e){}
+}
+
+/* AI BOT BUILDER */
+function addCmdChip(line){
+  aiCommands.value = (aiCommands.value.trim() ? aiCommands.value.trim() + '\n' : '') + line;
+}
+async function buildWithAi(){
+  aiBuildBtn.disabled = true; aiBuildBtn.textContent = '⏳ Building with Gemini 3 Flash...';
+  aiBuildOut.classList.remove('hidden'); aiBuildOut.textContent = 'Sending to AI Builder & deploying live...';
+  try{
+    const d = await api('/api/ai/build-bot',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        name: aiBotName.value || 'ETHAN_AI_BOT',
+        language: aiLang.value,
+        bot_token: aiBotToken.value,
+        admin_id: aiAdminId.value,
+        commands: aiCommands.value,
+        code_or_prompt: aiPrompt.value,
+        api_key: aiUserKey.value,
+        auto_start: aiAutoStart.checked
+      })
+    });
+    aiBuildOut.textContent = `✅ ${d.note}\nSaved File: ${d.filename}\nLive URL: ${location.origin}${d.service.app_url}\n\n--- Preview ---\n${d.code_preview}`;
+    toast('Bot/App built & launched!');
+    loadServices(); refreshStats();
+  }catch(e){ aiBuildOut.textContent = '❌ ' + e.message; toast(e.message,true); }
+  finally{ aiBuildBtn.disabled=false; aiBuildBtn.textContent='⚡ BUILD & RUN LIVE WITH GEMINI 3 FLASH'; }
+}
+async function askAiChat(){
+  const p = aiChatIn.value.trim(); if(!p) return;
+  aiChatOut.classList.remove('hidden'); aiChatOut.textContent = 'Thinking with Gemini 3 Flash...';
+  try{
+    const d = await api('/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p,api_key:aiUserKey.value})});
+    aiChatOut.textContent = d.reply;
+  }catch(e){ aiChatOut.textContent = '❌ ' + e.message; }
+}
+
+/* SERVICES */
+async function loadServices(){
+  try{
+    const d = await api('/api/services?filter=' + SVC_FILTER);
+    SERVICES = d.services || [];
+    emptySvc.classList.toggle('hidden', SERVICES.length > 0);
+    svcGrid.innerHTML = SERVICES.map(s=>{
+      const fullUrl = location.origin + s.app_url;
+      const runCls = s.status==='RUNNING' ? 'b-run' : (s.status==='STARTING' ? 'b-start' : 'b-stop');
+      return `<div class="svc-card">
+        <div class="svc-head">
+          <div style="min-width:0">
+            <div class="row" style="gap:6px"><span class="svc-name">${esc(s.name)}</span><span class="badge b-owner">👤 ${esc(s.owner_username)}</span></div>
+            <div class="row" style="gap:5px;margin-top:6px"><span class="badge b-mode">${esc(s.mode.toUpperCase())}</span><span class="badge" style="background:#172038;color:#cbd5e1">${esc(s.framework)}</span><span class="badge b-port">⚡ :${s.port}</span></div>
+          </div>
+          <span class="badge ${runCls}">${esc(s.status)}</span>
+        </div>
+        <div class="cmd-line">$ ${esc(s.start_cmd || 'auto-detect')}</div>
+        <div class="url-box">
+          <div class="row" style="justify-content:space-between;font-size:10.5px"><span style="color:var(--accent);font-weight:900">● LIVE HOSTED URL</span><span class="badge b-run">${s.endpoints_count} API(s)</span></div>
+          <div class="url-row">
+            <div class="url-text">${esc(fullUrl)}</div>
+            <button class="btn btn-sm" onclick="window.open('${esc(fullUrl)}','_blank')">↗</button>
+            <button class="btn btn-sm" onclick="copyText('${esc(fullUrl)}')">📋</button>
+            <button class="btn btn-primary btn-sm" onclick="openCtrl(${s.id},'api')">⚡ API</button>
+          </div>
+        </div>
+        <div class="icon-bar">
+          ${s.status==='RUNNING'?`<button class="icon-btn stop" onclick="svcAction(${s.id},'stop')">■</button>`:`<button class="icon-btn play" onclick="svcAction(${s.id},'start')">▶</button>`}
+          <button class="icon-btn" onclick="svcAction(${s.id},'restart')">↻</button>
+          <button class="icon-btn" onclick="openCtrl(${s.id},'console')">&gt;_</button>
+          <button class="icon-btn" onclick="openCtrl(${s.id},'shell')">$</button>
+          <button class="icon-btn" onclick="openCtrl(${s.id},'files')">📁</button>
+          <button class="icon-btn" onclick="openCtrl(${s.id},'env')">🔑</button>
+          <button class="icon-btn stop" onclick="deleteSvc(${s.id},'${esc(s.name)}')">🗑</button>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+async function svcAction(id, action){
+  try{ const d = await api(`/api/services/${id}/action`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})}); toast(d.message||action+' done'); loadServices(); if(activeSvcId===id&&activeCtrlTab==='console') loadLogs(); }
+  catch(e){ toast(e.message,true); }
+}
+async function deleteSvc(id, name){
+  if(!confirm(`Delete "${name}"?`)) return;
+  try{ await api(`/api/services/${id}`,{method:'DELETE'}); toast('Deleted'); loadServices(); }catch(e){ toast(e.message,true); }
+}
+async function openDeployModal(focusZip){
+  deployForm.reset();
+  if(CURRENT_USER.role==='admin'){
+    try{ const d=await api('/api/admin/users'); deployOwner.innerHTML=d.users.map(u=>`<option value="${u.id}">${esc(u.username)} (${u.role})</option>`).join(''); }catch(e){}
+  }
+  deployModal.classList.remove('hidden');
+  if(focusZip) setTimeout(()=>deployZip.click(), 200);
+}
+async function submitDeploy(e){
+  e.preventDefault(); deploySubmitBtn.disabled=true; deploySubmitBtn.textContent='Deploying...';
+  try{ await api('/api/services/deploy',{method:'POST',body:new FormData(deployForm)}); toast('Deployed!'); closeModal('deployModal'); loadServices(); refreshStats(); }
+  catch(err){ toast(err.message,true); }
+  finally{ deploySubmitBtn.disabled=false; deploySubmitBtn.textContent='🚀 DEPLOY SERVICE'; }
+}
+
+function openCtrl(id, tab){
+  activeSvcId=id; const s=SERVICES.find(x=>x.id===id);
+  ctrlTitle.textContent = s?s.name:'SERVICE';
+  ctrlMeta.textContent = s?`ID: ${s.id} • SLUG: ${s.slug} • PORT: :${s.port}`:'';
+  ctrlModal.classList.remove('hidden');
+  switchCtrlTab(tab, document.querySelectorAll('.ctrl-tab')[['console','shell','api','files','env'].indexOf(tab)]);
+}
+function closeCtrl(){ ctrlModal.classList.add('hidden'); clearInterval(logTimer); activeSvcId=null; }
+function switchCtrlTab(tab, btn){
+  activeCtrlTab=tab; clearInterval(logTimer);
+  document.querySelectorAll('.ctrl-tab').forEach(b=>b.classList.remove('active')); btn?.classList.add('active');
+  ['console','shell','api','files','env'].forEach(t=>document.getElementById('ctab-'+t).classList.toggle('hidden', t!==tab));
+  if(tab==='console'){ loadLogs(); logTimer=setInterval(loadLogs, 2000); }
+  if(tab==='api') loadEndpoints();
+  if(tab==='files') loadFiles();
+  if(tab==='env') loadEnv();
+}
+async function loadLogs(){
+  if(!activeSvcId) return;
+  try{ const d=await api(`/api/services/${activeSvcId}/logs`); consoleOut.textContent=(d.logs||[]).join('\n')||'No logs yet.'; consoleOut.scrollTop=consoleOut.scrollHeight; }catch(e){}
+}
+async function runQuickCmd(cmd){ shellInput.value=cmd; runShell(); }
+async function runShell(){
+  const cmd=shellInput.value.trim(); if(!cmd) return;
+  shellOut.textContent += `\n$ ${cmd}\n`;
+  try{ const d=await api(`/api/services/${activeSvcId}/shell`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:cmd})}); shellOut.textContent+=d.output+'\n'; shellOut.scrollTop=shellOut.scrollHeight; }
+  catch(e){ shellOut.textContent+='Error: '+e.message+'\n'; }
+  shellInput.value='';
+}
+async function loadEndpoints(){
+  try{
+    const d=await api(`/api/services/${activeSvcId}/endpoints`);
+    apiAppUrl.textContent=d.app_url; apiPrefixUrl.textContent=d.api_prefix; epCount.textContent=d.endpoints.length;
+    epList.innerHTML = d.endpoints.length ? d.endpoints.map(ep=>{
+      const full=d.api_prefix+ep.sample_path;
+      return `<div class="ep-card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="row"><span class="ep-method m-${ep.method}">${ep.method}</span><b>${esc(ep.path)}</b></div><span style="font-size:10.5px;color:var(--muted)">${esc(ep.source)}</span></div><div style="font-family:monospace;font-size:11px;color:#93c5fd;margin-bottom:8px;word-break:break-all">${esc(full)}</div><div class="row"><button class="btn btn-sm" onclick="copyText('${esc(full)}')">Copy</button><button class="btn btn-sm" onclick="copyText('curl -X ${ep.method} \\'${esc(full)}\\'')">cURL</button><button class="btn btn-primary btn-sm" onclick="prefillTest('${ep.method}','${esc(ep.sample_path)}')">Test</button><a class="btn btn-sm" href="${esc(full)}" target="_blank">↗</a></div></div>`;
+    }).join('') : '<div class="panel" style="color:var(--muted);font-size:12.5px">No HTTP routes detected yet.</div>';
+  }catch(e){ toast(e.message,true); }
+}
+function prefillTest(m,p){ testMethod.value=m; testPath.value=p; runApiTest(); }
+async function runApiTest(){
+  testOut.textContent='Sending request...';
+  try{
+    const d=await api(`/api/services/${activeSvcId}/test-endpoint`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:testMethod.value,path:testPath.value,body:testBody.value})});
+    testMeta.textContent=`HTTP ${d.status} • ${d.latency_ms}ms • ${d.content_type}`;
+    try{ testOut.textContent=JSON.stringify(JSON.parse(d.body),null,2); }catch(_){ testOut.textContent=d.body; }
+  }catch(e){ testOut.textContent=e.message; }
+}
+async function loadFiles(){
+  fileEditor.classList.add('hidden');
+  const d=await api(`/api/services/${activeSvcId}/files`);
+  fileList.innerHTML=d.files.map(f=>`<div class="row" style="justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--border)"><span style="font-family:monospace;font-size:12px">${f.is_dir?'📁':'📄'} ${esc(f.path)}</span><div class="row">${f.is_dir?'':`<button class="btn btn-sm" onclick="editFile('${esc(f.path)}')">Edit</button>`}<button class="btn btn-danger btn-sm" onclick="delFile('${esc(f.path)}')">✕</button></div></div>`).join('')||'<div style="color:var(--muted)">Empty</div>';
+}
+async function editFile(path){ const d=await api(`/api/services/${activeSvcId}/files?path=${encodeURIComponent(path)}`); editingPath.textContent=d.path; fileContent.value=d.content; fileEditor.classList.remove('hidden'); }
+async function saveFileContent(){ await api(`/api/services/${activeSvcId}/files`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:editingPath.textContent,content:fileContent.value})}); toast('Saved!'); loadFiles(); }
+async function createFile(){ const p=newFileName.value.trim(); if(!p) return; await api(`/api/services/${activeSvcId}/files`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:p,content:''})}); newFileName.value=''; loadFiles(); editFile(p); }
+async function uploadFileToSvc(inp){ if(!inp.files[0]) return; const fd=new FormData(); fd.append('file',inp.files[0]); await api(`/api/services/${activeSvcId}/files`,{method:'POST',body:fd}); toast('Uploaded!'); loadFiles(); }
+async function delFile(p){ if(!confirm('Delete '+p+'?')) return; await api(`/api/services/${activeSvcId}/files?path=${encodeURIComponent(p)}`,{method:'DELETE'}); loadFiles(); }
+async function loadEnv(){
+  const d=await api(`/api/services/${activeSvcId}/env`); envRows.innerHTML='';
+  const entries=Object.entries(d.env||{}); if(!entries.length) addEnvRow('',''); else entries.forEach(([k,v])=>addEnvRow(k,v));
+}
+function addEnvRow(k,v){
+  const div=document.createElement('div'); div.className='row env-row'; div.style.marginBottom='6px';
+  div.innerHTML=`<input class="input" style="flex:1" placeholder="KEY" value="${esc(k)}"><input class="input" style="flex:1.4" placeholder="VALUE" value="${esc(v)}"><button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>`;
+  envRows.appendChild(div);
+}
+async function saveEnvVars(){
+  const env={}; document.querySelectorAll('.env-row').forEach(r=>{ const ins=r.querySelectorAll('input'); if(ins[0].value.trim()) env[ins[0].value.trim()]=ins[1].value; });
+  await api(`/api/services/${activeSvcId}/env`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({env})}); toast('ENV saved!');
+}
+
+async function submitRedeem(){
+  try{ const d=await api('/api/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:redeemInput.value})}); toast(d.message); redeemInput.value=''; refreshStats(); }
+  catch(e){ toast(e.message,true); }
+}
+async function loadRedeemCodes(){
+  const d=await api('/api/admin/redeem-codes');
+  codesTbody.innerHTML=d.codes.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${esc(c.plan_name)}</td><td>+${c.server_bonus}</td><td>${c.duration_days}d</td><td>${c.used_count}/${c.max_uses}</td><td><button class="btn btn-danger btn-sm" onclick="delCode(${c.id})">✕</button></td></tr>`).join('');
+}
+async function createRedeemCode(){
+  try{ const d=await api('/api/admin/redeem-codes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:newCode.value,plan_name:newCodePlan.value,server_bonus:newCodeBonus.value,duration_days:newCodeDays.value,max_uses:newCodeUses.value})}); toast('Created: '+d.code); newCode.value=''; loadRedeemCodes(); }
+  catch(e){ toast(e.message,true); }
+}
+async function delCode(id){ await api(`/api/admin/redeem-codes/${id}`,{method:'DELETE'}); loadRedeemCodes(); }
+
+async function loadUsers(){
+  const d=await api('/api/admin/users');
+  usersTbody.innerHTML=d.users.map(u=>`<tr><td><b>${esc(u.username)}</b>${u.is_banned?' <span class="badge b-stop">BANNED</span>':''}</td><td>${esc(u.role)}</td><td>${esc(u.plan_name)}</td><td>${u.service_count}</td><td><b>${u.role==='admin'?'∞':u.server_limit}</b></td><td class="row">${u.role==='admin'?'—':`<button class="btn btn-primary btn-sm" onclick="bumpLimit(${u.id},${u.server_limit+1})">+1</button><button class="btn btn-warn btn-sm" onclick="bumpLimit(${u.id},${Math.max(0,u.server_limit-1)})">-1</button><button class="btn btn-sm" onclick="toggleBan(${u.id},${u.is_banned?0:1})">${u.is_banned?'Unban':'Ban'}</button><button class="btn btn-danger btn-sm" onclick="delUser(${u.id})">🗑</button>`}</td></tr>`).join('');
+}
+async function bumpLimit(uid,lim){ await api(`/api/admin/users/${uid}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({server_limit:lim})}); toast('Updated!'); loadUsers(); }
+async function toggleBan(uid,b){ await api(`/api/admin/users/${uid}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({is_banned:b})}); loadUsers(); }
+async function delUser(uid){ if(!confirm('Delete user?')) return; await api(`/api/admin/users/${uid}`,{method:'DELETE'}); loadUsers(); }
+
+async function loadPlans(){
+  const d=await api('/api/plans'); bkashDisplay.textContent=d.bkash_number;
+  plansGrid.innerHTML=d.plans.map(p=>`<div class="plan-card"><div style="font-weight:900;font-size:17px">${esc(p.name)}</div><div class="plan-price">৳${p.price_bdt} <span style="font-size:12px;color:var(--muted)">/ ${p.duration_days}d</span></div><div style="color:var(--accent-2);font-weight:800;font-size:13px;margin:6px 0">Up to ${p.server_limit} Active Servers</div><div style="color:var(--muted);font-size:12.5px;margin-bottom:12px">${esc(p.description)}</div><button class="btn btn-primary" style="width:100%" onclick="openBkashModal(${p.id},'${esc(p.name)}',${p.price_bdt},${p.server_limit})">Buy with bKash</button></div>`).join('');
+}
+function openBkashModal(id,name,price,lim){ selectedPlanId=id; bkashPlanInfo.innerHTML=`<b>${name}</b> — <b style="color:var(--accent)">৳${price}</b> (${lim} servers)<br><span style="font-size:12px">Send Money to bKash: <b>${bkashDisplay.textContent}</b></span>`; bkashModal.classList.remove('hidden'); }
+async function submitBkashOrder(){
+  try{ const d=await api('/api/bkash/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan_id:selectedPlanId,sender_number:bkSender.value,trx_id:bkTrx.value})}); toast(d.message); closeModal('bkashModal'); openPage('orders'); }
+  catch(e){ toast(e.message,true); }
+}
+async function loadOrders(){
+  const d=await api('/api/bkash/orders');
+  ordersTbody.innerHTML=d.orders.map(o=>`<tr><td>${esc(o.username)}</td><td>${esc(o.plan_name)}</td><td>৳${o.amount_bdt}</td><td>${esc(o.sender_number)}</td><td><code>${esc(o.trx_id)}</code></td><td><span class="badge ${o.status==='APPROVED'?'b-run':(o.status==='REJECTED'?'b-stop':'b-start')}">${o.status}</span></td><td>${CURRENT_USER.role==='admin'&&o.status==='PENDING'?`<button class="btn btn-primary btn-sm" onclick="orderAct(${o.id},'APPROVE')">✓</button> <button class="btn btn-danger btn-sm" onclick="orderAct(${o.id},'REJECT')">✕</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="7" style="color:var(--muted)">No orders yet.</td></tr>';
+}
+async function orderAct(id,action){ await api(`/api/admin/bkash/orders/${id}/action`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})}); toast('Order '+action); loadOrders(); refreshStats(); }
+
+async function loadSettingsForm(){
+  const d=await api('/api/admin/settings'); const s=d.settings;
+  setBrand.value=s.brand_name||''; setTg.value=s.telegram||''; setBkash.value=s.bkash_number||'';
+  setCpu.value=s.cpu_limit||'92'; setRefresh.value=s.auto_refresh_sec||'3'; setSignup.value=s.allow_signup||'1';
+  setGemModel.value=s.gemini_model||'gemini-3.5-flash-lite';
+  gemKeyState.textContent = s.gemini_key_set ? 'Configured ✅' : 'Not set';
+  setGemKey.value='';
+}
+async function saveSettings(){
+  const d=await api('/api/admin/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    brand_name:setBrand.value, telegram:setTg.value, bkash_number:setBkash.value,
+    cpu_limit:setCpu.value, auto_refresh_sec:setRefresh.value, allow_signup:setSignup.value,
+    gemini_api_key:setGemKey.value, gemini_model:setGemModel.value
+  })});
+  SETTINGS=d.settings; applySettingsUI(); toast('Settings & Gemini AI saved!');
+}
+
+boot();
+</script>
+</body>
+</html>
